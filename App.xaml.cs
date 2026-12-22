@@ -117,7 +117,6 @@ namespace GfnXbox
         private void SetPointer(bool on)
         {
             pointer = on;
-            RequiresPointerMode = on ? ApplicationRequiresPointerMode.Auto : ApplicationRequiresPointerMode.WhenRequested;
             web.RequiresPointer = on ? RequiresPointer.WhenFocused : RequiresPointer.Never;
             web.Focus(FocusState.Programmatic);
         }
