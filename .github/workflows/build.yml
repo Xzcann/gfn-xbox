@@ -1,0 +1,28 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compilar
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force Assets | Out-Null
+          $sizes = @{ StoreLogo=@(50,50); Square44x44Logo=@(44,44); Square150x150Logo=@(150,150); SplashScreen=@(620,300) }
+          foreach ($n in $sizes.Keys) {
+            $b = New-Object System.Drawing.Bitmap($sizes[$n][0], $sizes[$n][1])
+            $g = [System.Drawing.Graphics]::FromImage($b)
+            $g.Clear([System.Drawing.Color]::FromArgb(224,51,127))
+            $g.Dispose()
+            $b.Save("$PWD\Assets\$n.png")
+          }
+          $c = New-SelfSignedCertificate -Type Custom -Subject 'CN=GfnXbox' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+          msbuild GfnXbox.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:AppxBundle=Never /p:UapAppxPackageBuildMode=SideloadOnly /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=true /p:PackageCertificateThumbprint=$($c.Thumbprint) "/p:AppxPackageDir=$PWD\out\\"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GfnXbox
+          path: out/
+          if-no-files-found: error
