@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Inicio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;color:#ffeaf4;font:22px "Segoe UI",sans-serif;background:#140a1a url(fondo.jpg) 70% center/cover}
+main{height:100%;width:46%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 7vh 5vw;gap:18px}
+input,a{border:2px solid #b0307f;background:rgba(27,12,34,.9);color:#ffeaf4;font:inherit;padding:14px 22px;border-radius:12px;text-decoration:none}
+input{width:100%}a{display:inline-block;margin-right:10px}
+a.gfn{background:#e0337f;border-color:#ff9ac8}
+input:focus,a:focus,a:hover{outline:4px solid #ff5fa8;outline-offset:2px}
+p{margin:0;font-size:16px;text-shadow:0 1px 4px #000}
+</style>
+<main>
+<input id="q" placeholder="Busca o escribe una dirección" autofocus>
+<nav><a class="gfn" href="https://play.geforcenow.com/">GeForce NOW</a><a href="https://www.youtube.com/">YouTube</a><a href="https://www.google.com/">Google</a></nav>
+<p>View + Menú: cursor o mando. View + Y: inicio. B: atrás (con cursor).</p>
+</main>
+<script>
+q.onkeydown=e=>{if(e.key!=="Enter")return;const t=q.value.trim();if(!t)return;
+location.href=/^https?:\/\//.test(t)?t:/^\S+\.\S+$/.test(t)?"https://"+t:"https://www.google.com/search?q="+encodeURIComponent(t)}
+</script></html>
