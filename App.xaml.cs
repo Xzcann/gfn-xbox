@@ -26,16 +26,31 @@ namespace GfnXbox
         public App()
         {
             InitializeComponent();
+            UnhandledException += (s, e) => { e.Handled = true; ShowError(e.Message + "\n" + e.Exception); };
             RequiresPointerMode = ApplicationRequiresPointerMode.WhenRequested;
+        }
+
+        private static void ShowError(string text)
+        {
+            var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 22, Margin = new Thickness(60) };
+            Window.Current.Content = new ScrollViewer { Content = block };
+            Window.Current.Activate();
         }
 
         protected override async void OnLaunched(LaunchActivatedEventArgs args)
         {
             if (Window.Current.Content != null) { Window.Current.Activate(); return; }
+            var step = "inicio";
+            try
+            {
+            step = "recursos";
+            Resources.MergedDictionaries.Add(new XamlControlsResources());
+            step = "ventana";
 
             ApplicationViewScaling.TrySetDisableLayoutScaling(true);
             ApplicationView.GetForCurrentView().SetDesiredBoundsMode(ApplicationViewBoundsMode.UseCoreWindow);
 
+            step = "crear WebView2";
             web = new WebView2();
             Window.Current.Content = new Page { Content = web };
             Window.Current.Activate();
@@ -46,7 +61,9 @@ namespace GfnXbox
                 if (pointer && web.CanGoBack) web.GoBack();
             };
 
+            step = "iniciar WebView2";
             await web.EnsureCoreWebView2Async();
+            step = "configurar";
             var core = web.CoreWebView2;
             core.Settings.UserAgent = Regex.Replace(core.Settings.UserAgent, "; Xbox[^;)]*", "");
             core.Settings.IsStatusBarEnabled = false;
@@ -70,6 +87,11 @@ namespace GfnXbox
                 heldHome = home;
             };
             timer.Start();
+            }
+            catch (Exception ex)
+            {
+                ShowError("Falló en: " + step + "\n\n" + ex);
+            }
         }
 
         private static bool Pressed(GamepadButtons now, GamepadButtons combo)
