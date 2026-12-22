@@ -62,7 +62,20 @@ namespace GfnXbox
             };
 
             step = "iniciar WebView2";
+            var loaded = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            web.Loaded += (s, e) => loaded.TrySetResult(true);
+            await System.Threading.Tasks.Task.WhenAny(loaded.Task, System.Threading.Tasks.Task.Delay(3000));
+            Exception initError = null;
+            web.CoreWebView2Initialized += (s, e) => initError = e.Exception;
             await web.EnsureCoreWebView2Async();
+            if (web.CoreWebView2 == null)
+            {
+                string version;
+                try { version = CoreWebView2Environment.GetAvailableBrowserVersionString(); }
+                catch (Exception ex) { version = ex.Message; }
+                ShowError("WebView2 no se creó.\nRuntime: " + version + "\nCausa: " + initError);
+                return;
+            }
             step = "configurar";
             var core = web.CoreWebView2;
             core.Settings.UserAgent = Regex.Replace(core.Settings.UserAgent, "; Xbox[^;)]*", "");
