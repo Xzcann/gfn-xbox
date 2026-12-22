@@ -17,6 +17,7 @@ namespace GfnXbox
     {
         const string Home = "https://inicio.local/home.html";
         const string Theme = "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='::selection{background:#e0337f;color:#fff}::-webkit-scrollbar{width:10px;background:#140a1a}::-webkit-scrollbar-thumb{background:#b0307f}input,textarea{caret-color:#ff5fa8}:focus-visible{outline-color:#ff5fa8!important}';document.documentElement.appendChild(s)})";
+        const string Arrow = "if(window===top)document.addEventListener('DOMContentLoaded',()=>{const n='http://www.w3.org/2000/svg';const v=document.createElementNS(n,'svg');v.setAttribute('viewBox','0 0 24 32');v.style.cssText='position:fixed;left:0;top:0;width:28px;height:37px;pointer-events:none;z-index:2147483647;display:none;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.6))';const a=document.createElementNS(n,'path');a.setAttribute('d','M2 2V26L8 20.5L12.5 30L17.5 27.7L13 18.5H21Z');a.setAttribute('fill','#8e3fd1');a.setAttribute('stroke','#fff');a.setAttribute('stroke-width','2');a.setAttribute('stroke-linejoin','round');v.appendChild(a);document.documentElement.appendChild(v);let t;addEventListener('pointermove',e=>{v.style.display='block';v.style.transform='translate('+(e.clientX-2)+'px,'+(e.clientY-2)+'px)';clearTimeout(t);t=setTimeout(()=>v.style.display='none',4000)},true)})";
         private WebView2 web;
         private bool pointer = true;
         private bool heldToggle;
@@ -27,7 +28,7 @@ namespace GfnXbox
         {
             InitializeComponent();
             UnhandledException += (s, e) => { e.Handled = true; ShowError(e.Message + "\n" + e.Exception); };
-            RequiresPointerMode = ApplicationRequiresPointerMode.WhenRequested;
+            RequiresPointerMode = ApplicationRequiresPointerMode.Auto;
         }
 
         private static void ShowError(string text)
@@ -82,6 +83,7 @@ namespace GfnXbox
             core.Settings.IsStatusBarEnabled = false;
             core.NewWindowRequested += (s, e) => { e.Handled = true; s.Navigate(e.Uri); };
             await core.AddScriptToExecuteOnDocumentCreatedAsync(Theme);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(Arrow);
             core.SetVirtualHostNameToFolderMapping("inicio.local", Package.Current.InstalledLocation.Path, CoreWebView2HostResourceAccessKind.Allow);
             web.Source = new Uri(Home);
 
@@ -115,6 +117,7 @@ namespace GfnXbox
         private void SetPointer(bool on)
         {
             pointer = on;
+            RequiresPointerMode = on ? ApplicationRequiresPointerMode.Auto : ApplicationRequiresPointerMode.WhenRequested;
             web.RequiresPointer = on ? RequiresPointer.WhenFocused : RequiresPointer.Never;
             web.Focus(FocusState.Programmatic);
         }
